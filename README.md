@@ -110,7 +110,7 @@ https://<project-name>.vercel.app/
 You should see:
 
 ```text
-Telegram Gemini bot is running.
+Telechatbot1 is running.
 ```
 
 Then open your Telegram bot and send `/start`, followed by a message.
