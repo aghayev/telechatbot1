@@ -40,6 +40,7 @@ This version uses **Telegram webhooks** and an Express HTTP server. It is design
 
 5. Optionally adjust `GEMINI_MODEL` and `HISTORY_MESSAGES`.
 6. Configure `ALLOWED_TELEGRAM_USER_IDS` as described below.
+7. To enable `/sipgate bal`, create a sipgate Personal Access Token at [sipgate Personal Access Tokens](https://app.sipgate.com/personal-access-token), grant it the `balance:read` scope, and set its token ID and secret in the environment variables below. The secret is shown only once.
 
 ### Securing your bot
 
@@ -96,6 +97,8 @@ For deployment, enter these values in your hosting provider's environment variab
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` or a model available to your Gemini API key |
 | `HISTORY_MESSAGES` | Number of conversation messages to retain (default: `12`) |
 | `ALLOWED_TELEGRAM_USER_IDS` | To secure the bot, enter allowed numeric Telegram user IDs, comma-separated; leave empty for public access |
+| `SIPGATE_TOKEN_ID` | Optional sipgate Personal Access Token ID for `/sipgate bal` |
+| `SIPGATE_TOKEN_SECRET` | Optional sipgate Personal Access Token secret; keep it private |
 
 After adding or changing environment variables, redeploy or restart the app.
 
@@ -121,6 +124,7 @@ Then open your Telegram bot and send `/start`, followed by a message.
 - `/help` — show the same help message as `/start`
 - `/reset` — clear this chat's in-memory conversation history
 - `/model` — show the configured Gemini model
+- `/sipgate bal` — fetch and show the current sipgate account balance
 - `/isa left {1st_isa_allowance_remaining} {2nd_isa_allowance_remaining}` — calculate the combined ISA allowance remaining for the current tax year when each provider reports its own remaining allowance independently. The calculation adds both figures and subtracts the duplicated £20,000 annual allowance; it reports zero if the result is negative. Enter amounts in pounds, optionally with `£`, commas, and up to two decimal places (example: `/isa left 16652.90 14647.55`).
 
 ## Notes
