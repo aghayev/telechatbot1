@@ -88,10 +88,10 @@ bot.command('model', async (ctx) => {
   await ctx.reply(`Current model: ${model}`);
 });
 
-bot.command('isa', async (ctx) => {
+bot.hears(/^\/isa(?:@\w+)?(?:\s|$)/i, async (ctx) => {
   if (!isAllowed(ctx)) return ctx.reply('Sorry, this bot is private.');
 
-  const args = ctx.match.trim().split(/\s+/);
+  const args = ctx.message.text.trim().split(/\s+/).slice(1);
   if (args.length !== 3 || args[0].toLowerCase() !== 'left') {
     await ctx.reply('Usage: /isa left {first_isa_allowance_remaining} {second_isa_allowance_remaining}');
     return;
