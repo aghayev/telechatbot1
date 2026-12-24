@@ -64,11 +64,11 @@ const formatGbp = new Intl.NumberFormat('en-GB', {
 async function replyWithHelp(ctx) {
   if (!isAllowed(ctx)) return ctx.reply('Sorry, this bot is private.');
   await ctx.reply(
-    "Hello! I'm a telechatbot1. I am powered by Google Gemini.\\n\\n" +
-    "Send me a message to start chatting.\\n" +
-    "/help — show this help message\\n" +
-    "/reset — clear this conversation\\n" +
-    "/model — show the configured model\\n" +
+    "Hello! I'm a telechatbot1. I am powered by Google Gemini.\n\n" +
+    "Send me a message to start chatting.\n" +
+    "/help — show this help message\n" +
+    "/reset — clear this conversation\n" +
+    "/model — show the configured model\n" +
     "/isa left {first_isa_allowance_remaining} {second_isa_allowance_remaining} — total ISA allowance remaining for current tax year",
   );
 }
