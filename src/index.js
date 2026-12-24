@@ -41,15 +41,40 @@ function getHistory(chatId) {
   return conversations.get(chatId);
 }
 
-bot.command('start', async (ctx) => {
+function parsePoundsToPence(value) {
+  const normalized = value.replace(/^£/, '').replace(/,/g, '');
+  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
+
+  const [pounds, pence = ''] = normalized.split('.');
+  const amount = Number(pounds) * 100 + Number(pence.padEnd(2, '0'));
+  return Number.isSafeInteger(amount) ? amount : null;
+}
+
+function getUkTaxYear(date = new Date()) {
+  let year = date.getUTCFullYear();
+  if (date.getTime() < Date.UTC(year, 3, 6)) year -= 1;
+  return `${year}/${String(year + 1).slice(-2)}`;
+}
+
+const formatGbp = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'GBP',
+});
+
+async function replyWithHelp(ctx) {
   if (!isAllowed(ctx)) return ctx.reply('Sorry, this bot is private.');
   await ctx.reply(
-    "Hello! I'm a demo AI bot powered by Google Gemini.\\n\\n" +
+    "Hello! I'm a telechatbot1. I am powered by Google Gemini.\\n\\n" +
     "Send me a message to start chatting.\\n" +
+    "/help — show this help message\\n" +
     "/reset — clear this conversation\\n" +
-    "/model — show the configured model",
+    "/model — show the configured model\\n" +
+    "/isa left {first_isa_allowance_remaining} {second_isa_allowance_remaining} — total ISA allowance remaining for current tax year",
   );
-});
+}
+
+bot.command('start', replyWithHelp);
+bot.command('help', replyWithHelp);
 
 bot.command('reset', async (ctx) => {
   if (!isAllowed(ctx)) return ctx.reply('Sorry, this bot is private.');
@@ -60,6 +85,35 @@ bot.command('reset', async (ctx) => {
 bot.command('model', async (ctx) => {
   if (!isAllowed(ctx)) return ctx.reply('Sorry, this bot is private.');
   await ctx.reply(`Current model: ${model}`);
+});
+
+bot.command('isa', async (ctx) => {
+  if (!isAllowed(ctx)) return ctx.reply('Sorry, this bot is private.');
+
+  const args = ctx.match.trim().split(/\s+/);
+  if (args.length !== 3 || args[0].toLowerCase() !== 'left') {
+    await ctx.reply('Usage: /isa left {first_isa_allowance_remaining} {second_isa_allowance_remaining}');
+    return;
+  }
+
+  const firstAccountPence = parsePoundsToPence(args[1]);
+  const secondAccountPence = parsePoundsToPence(args[2]);
+  if (firstAccountPence === null || secondAccountPence === null) {
+    await ctx.reply('Enter both remaining allowances as non-negative GBP amounts, e.g. /isa left 4500.00 2750.50');
+    return;
+  }
+
+  const totalPence = firstAccountPence + secondAccountPence;
+  if (!Number.isSafeInteger(totalPence)) {
+    await ctx.reply('Those amounts are too large. Please enter valid GBP amounts.');
+    return;
+  }
+
+  await ctx.reply(
+    `ISA allowance remaining for the ${getUkTaxYear()} tax year: ${formatGbp.format(totalPence / 100)}\n` +
+    `Account 1: ${formatGbp.format(firstAccountPence / 100)}\n` +
+    `Account 2: ${formatGbp.format(secondAccountPence / 100)}`,
+  );
 });
 
 bot.on('message:text', async (ctx) => {
