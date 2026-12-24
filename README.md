@@ -121,7 +121,7 @@ Then open your Telegram bot and send `/start`, followed by a message.
 - `/help` — show the same help message as `/start`
 - `/reset` — clear this chat's in-memory conversation history
 - `/model` — show the configured Gemini model
-- `/isa {1st_allowance_remaining} {2nd_allowance_remaining}` — calculate the total ISA allowance remaining for the current tax year. Enter amounts in pounds, optionally with `£`, commas, and up to two decimal places (example: `/isa 4500.00 2750.50`).
+- `/isa left {1st_isa_allowance_remaining} {2nd_isa_allowance_remaining}` — calculate the combined ISA allowance remaining for the current tax year when each provider reports its own remaining allowance independently. The calculation adds both figures and subtracts the duplicated £20,000 annual allowance; it reports zero if the result is negative. Enter amounts in pounds, optionally with `£`, commas, and up to two decimal places (example: `/isa left 16652.90 14647.55`).
 
 ## Notes
 

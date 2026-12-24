@@ -60,6 +60,7 @@ const formatGbp = new Intl.NumberFormat('en-GB', {
   style: 'currency',
   currency: 'GBP',
 });
+const maxIsaAllowancePence = 2_000_000;
 
 async function replyWithHelp(ctx) {
   if (!isAllowed(ctx)) return ctx.reply('Sorry, this bot is private.');
@@ -69,7 +70,7 @@ async function replyWithHelp(ctx) {
     "/help — show this help message\n" +
     "/reset — clear this conversation\n" +
     "/model — show the configured model\n" +
-    "/isa left {first_isa_allowance_remaining} {second_isa_allowance_remaining} — total ISA allowance remaining for current tax year",
+    "/isa left {first_isa_allowance_remaining} {second_isa_allowance_remaining} — combined remaining allowance (provider 1 + provider 2 − £20,000)",
   );
 }
 
@@ -99,20 +100,30 @@ bot.command('isa', async (ctx) => {
   const firstAccountPence = parsePoundsToPence(args[1]);
   const secondAccountPence = parsePoundsToPence(args[2]);
   if (firstAccountPence === null || secondAccountPence === null) {
-    await ctx.reply('Enter both remaining allowances as non-negative GBP amounts, e.g. /isa left 4500.00 2750.50');
+    await ctx.reply('Enter both providers’ remaining ISA allowances as non-negative GBP amounts, e.g. /isa left 16652.90 14647.55');
     return;
   }
 
-  const totalPence = firstAccountPence + secondAccountPence;
-  if (!Number.isSafeInteger(totalPence)) {
+  const reportedRemainingPence = firstAccountPence + secondAccountPence;
+  if (!Number.isSafeInteger(reportedRemainingPence)) {
     await ctx.reply('Those amounts are too large. Please enter valid GBP amounts.');
     return;
   }
+  const combinedRemainingPence = reportedRemainingPence - maxIsaAllowancePence;
+  const remainingPence = Math.max(0, combinedRemainingPence);
+  const excessPence = Math.max(0, -combinedRemainingPence);
+  const calculation =
+    `(${formatGbp.format(firstAccountPence / 100)} + ` +
+    `${formatGbp.format(secondAccountPence / 100)}) - ` +
+    `${formatGbp.format(maxIsaAllowancePence / 100)} = ` +
+    formatGbp.format(combinedRemainingPence / 100);
 
   await ctx.reply(
-    `ISA allowance remaining for the ${getUkTaxYear()} tax year: ${formatGbp.format(totalPence / 100)}\n` +
-    `Account 1: ${formatGbp.format(firstAccountPence / 100)}\n` +
-    `Account 2: ${formatGbp.format(secondAccountPence / 100)}`,
+    `Combined ISA allowance remaining for the ${getUkTaxYear()} tax year: ${formatGbp.format(remainingPence / 100)}\n` +
+    `ISA 1 provider reports: ${formatGbp.format(firstAccountPence / 100)} remaining\n` +
+    `ISA 2 provider reports: ${formatGbp.format(secondAccountPence / 100)} remaining\n` +
+    `Calculation: ${calculation}` +
+    (excessPence > 0 ? `\nBased on these figures, contributions exceed the £20,000 annual allowance by ${formatGbp.format(excessPence / 100)}.` : ''),
   );
 });
 
