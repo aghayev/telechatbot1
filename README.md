@@ -30,7 +30,7 @@ This version uses **Telegram webhooks** and an Express HTTP server. It is design
    cp .env.example .env
    ```
 
-2. Open `.env` and set your `TELEGRAM_BOT_TOKEN` and `GEMINI_API_KEY`.
+2. Open `.env` and set your `TELEGRAM_BOT_TOKEN` and `GEMINI_API_KEY` if the Gemini plugin is enabled.
 3. After choosing a public HTTPS domain for the app, set `PUBLIC_URL` to that full URL, without a trailing slash (for example, `https://bot.yourdomain.com`).
 4. Set a long random `WEBHOOK_SECRET`. You can generate one locally with:
 
@@ -91,16 +91,30 @@ For deployment, enter these values in your hosting provider's environment variab
 | Variable | Value |
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | Token from BotFather |
-| `GEMINI_API_KEY` | Key from Google AI Studio |
+| `GEMINI_API_KEY` | Key from Google AI Studio; required when the `gemini` plugin is enabled |
 | `PUBLIC_URL` | Full public HTTPS URL, e.g. `https://<project-name>.vercel.app` on Vercel |
 | `WEBHOOK_SECRET` | A long random string (letters and numbers; 32+ characters) |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` or a model available to your Gemini API key |
 | `HISTORY_MESSAGES` | Number of conversation messages to retain (default: `12`) |
 | `ALLOWED_TELEGRAM_USER_IDS` | To secure the bot, enter allowed numeric Telegram user IDs, comma-separated; leave empty for public access |
+| `ENABLED_PLUGINS` | Optional comma-separated plugin names; defaults to all plugins. Use `none` to disable all plugins |
 | `SIPGATE_TOKEN_ID` | Optional sipgate Personal Access Token ID for `/sipgate bal` |
 | `SIPGATE_TOKEN_SECRET` | Optional sipgate Personal Access Token secret; keep it private |
 
 After adding or changing environment variables, redeploy or restart the app.
+
+## Plugins
+
+The bot's features live in `src/plugins/` and are loaded automatically at startup. The built-in plugins are:
+
+- `core` — `/start`, `/help`, `/reset`, and `/model`
+- `gemini` — replies to messages only when you choose **To Gemini**
+- `isa` — `/isa left ...` allowance calculation
+- `sipgate` — `/sipgate bal` balance lookup
+
+By default, all plugins are enabled. Set `ENABLED_PLUGINS` to a comma-separated list such as `core,gemini,isa` to enable only those plugins, or set it to `none` to disable them all. `GEMINI_API_KEY` is required only when `gemini` is enabled. Restart or redeploy after changing the setting.
+
+To add a plugin, create a `.js` file in `src/plugins/` and export a default object with a unique lowercase `name`, a `help` array of help lines, and a `register(bot, context)` function. The context provides `requireAllowed(ctx)` for the configured user allowlist, plus shared services such as `conversations`, `getHistory(chatId)`, `busyChats`, `model`, and `historyLimit`. The `ai` service is available when the `gemini` plugin is enabled. Plugins are regular application code, not sandboxed: only add code you trust.
 
 ## 5. Test it
 
@@ -132,7 +146,8 @@ Then open your Telegram bot and send `/start`, followed by a message.
 - On startup, the app automatically registers `https://<your-domain>/telegram/webhook` with Telegram using `PUBLIC_URL`.
 - No inbound port configuration is required beyond the managed Node.js app's normal HTTPS domain.
 - Conversation history is stored in memory and resets when the app restarts or redeploys.
-- Only text messages are handled.
+- Every non-command message gets the same **To Gemini** and **Delete** buttons. Messages are not sent to Gemini until you tap **To Gemini**. Photos, videos, documents, and common audio files are downloaded only after you choose Gemini; inline media is limited to 15 MB.
+- In private chats, Telegram does not allow bots to delete messages sent by users. The **Delete** button removes its action prompt and explains this limitation. In groups, it deletes the original message when the bot has permission.
 - This is not a hardened public production bot. Add persistent storage, rate limiting, monitoring, and privacy controls before opening it to many users.
 - Gemini free-tier quotas and model availability can change. Verify the model and limits in your Google AI Studio account.
 - Review Google's data handling terms before sending sensitive or customer information to the API.
