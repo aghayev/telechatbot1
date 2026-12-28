@@ -97,12 +97,19 @@ For deployment, enter these values in your hosting provider's environment variab
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` or a model available to your Gemini API key |
 | `HISTORY_MESSAGES` | Number of conversation messages to retain (default: `12`) |
 | `ALLOWED_TELEGRAM_USER_IDS` | To secure the bot, enter allowed numeric Telegram user IDs, comma-separated; leave empty for public access |
+| `ENABLED_PLUGINS` | Optional comma-separated plugin names; defaults to all plugins |
 | `SIPGATE_TOKEN_ID` | Optional sipgate Personal Access Token ID for `/sipgate bal` |
 | `SIPGATE_TOKEN_SECRET` | Optional sipgate Personal Access Token secret; keep it private |
+
+## Plugins
+
+The bot loads its features from `src/plugins/`. Built-in plugins are `core`, `gemini`, `isa`, and `sipgate`. By default, all plugins are enabled. Set `ENABLED_PLUGINS` to a comma-separated list such as `core,gemini,isa` to enable only those plugins, or set it to `none` to disable all plugins. `GEMINI_API_KEY` is required only when the `gemini` plugin is enabled.
 
 After adding or changing environment variables, redeploy or restart the app.
 
 ## 5. Test it
+
+Run the local tests with `npm test`.
 
 Open your app's public URL in a browser, for example:
 
