@@ -31,10 +31,10 @@ export default {
   name: 'sipgate',
   help: ['/sipgate bal — show the current sipgate balance'],
   register(bot, { requireAllowed }) {
-    bot.hears(/^\/sipgate(?:@\w+)?(?:\s|$)/i, async (ctx) => {
+    bot.command('sipgate', async (ctx) => {
       if (!(await requireAllowed(ctx))) return;
 
-      const args = ctx.message.text.trim().split(/\s+/).slice(1);
+      const args = ctx.match.trim().split(/\s+/).filter(Boolean);
       if (args.length !== 1 || args[0].toLowerCase() !== 'bal') {
         await ctx.reply('Usage: /sipgate bal');
         return;

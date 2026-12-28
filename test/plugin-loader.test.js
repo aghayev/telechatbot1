@@ -56,18 +56,35 @@ test('ISA plugin calculates the combined allowance', async () => {
   let handler;
   const replies = [];
   const bot = {
-    command: () => {},
-    hears: (_pattern, callback) => { handler = callback; },
+    command: (_name, callback) => { handler = callback; },
     on: () => {},
   };
 
   await isa.register(bot, { requireAllowed: async () => true });
   await handler({
-    message: { text: '/isa left 16652.90 14647.55' },
+    match: 'left 16652.90 14647.55',
+    message: { text: '/isa@my_telechatbot left 16652.90 14647.55' },
     reply: async (message) => replies.push(message),
   });
 
   assert.match(replies[0], /£11,300\.45/);
+});
+
+test('Sipgate plugin registers a command and rejects unsupported arguments', async () => {
+  const sipgate = (await discoverPlugins()).find((plugin) => plugin.name === 'sipgate');
+  let handler;
+  const replies = [];
+  const bot = {
+    command: (_name, callback) => { handler = callback; },
+  };
+
+  await sipgate.register(bot, { requireAllowed: async () => true });
+  await handler({
+    match: 'balance',
+    reply: async (message) => replies.push(message),
+  });
+
+  assert.deepEqual(replies, ['Usage: /sipgate bal']);
 });
 
 test('Gemini plugin passes conversation history and saves the response', async () => {

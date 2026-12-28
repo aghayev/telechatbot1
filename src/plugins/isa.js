@@ -25,10 +25,10 @@ export default {
     '/isa left {first_isa_allowance_remaining} {second_isa_allowance_remaining} — combined remaining allowance (provider 1 + provider 2 − £20,000)',
   ],
   register(bot, { requireAllowed }) {
-    bot.hears(/^\/isa(?:@\w+)?(?:\s|$)/i, async (ctx) => {
+    bot.command('isa', async (ctx) => {
       if (!(await requireAllowed(ctx))) return;
 
-      const args = ctx.message.text.trim().split(/\s+/).slice(1);
+      const args = ctx.match.trim().split(/\s+/).filter(Boolean);
       if (args.length !== 3 || args[0].toLowerCase() !== 'left') {
         await ctx.reply('Usage: /isa left {first_isa_allowance_remaining} {second_isa_allowance_remaining}');
         return;
